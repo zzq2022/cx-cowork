@@ -3148,6 +3148,7 @@ body[data-tpcowork-ui] .tpcowork-force-update-notes-body {
   body[data-tpcowork-ui] .tpcowork-force-update-card,
   body[data-tpcowork-ui] .tpcowork-force-update-progress-fill,
   body[data-tpcowork-ui] .tpcowork-force-update-chevron,
+  body[data-tpcowork-ui] .tpcowork-running-content,
   body[data-tpcowork-ui] .tpcowork-running-phrase,
   body[data-tpcowork-ui] .tpcowork-running-phrase--entering,
   body[data-tpcowork-ui] .tpcowork-running-bot-head,
@@ -3155,6 +3156,11 @@ body[data-tpcowork-ui] .tpcowork-force-update-notes-body {
   body[data-tpcowork-ui] .tpcowork-running-bot-eye {
     animation: none;
     transition: none;
+  }
+
+  body[data-tpcowork-ui] .tpcowork-running-content {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
   }
 }
 
@@ -3251,7 +3257,30 @@ body[data-tpcowork-ui] .tpcowork-running-status {
 }
 
 body[data-tpcowork-ui] .tpcowork-running-content {
-  display: block;
+  display: inline;
+  background-image: linear-gradient(
+    105deg,
+    currentColor 0%,
+    currentColor 38%,
+    var(--dsw-alias-label-deep-diving-shimmer, #93b4ff) 50%,
+    currentColor 62%,
+    currentColor 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: tpcowork-running-shimmer 1.8s linear infinite;
+}
+
+@keyframes tpcowork-running-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 body[data-tpcowork-ui] .tpcowork-running-phrase {

@@ -9,7 +9,7 @@ const pluginsRoot = resolve(import.meta.dirname, '../..')
 const requireHarness = createRequire(join(harnessRoot, 'package.json'))
 const { load } = requireHarness('js-yaml')
 
-it('configures workspace-controller for tpcowork with deepseek-harness legacy migration without patch warnings', async () => {
+it('configures workspace-controller for cx-cowork with deepseek-harness legacy migration without patch warnings', async () => {
   const base = load(await readFile(join(harnessRoot, 'packages/bundle/base/cordis.patch.yml'), 'utf8'), { schema: entryListSchema })
   const webApp = load(await readFile(join(harnessRoot, 'packages/bundle/web-app/cordis.patch.yml'), 'utf8'), { schema: entryListSchema })
   const uiPatch = load(await readFile(resolve(import.meta.dirname, '../cordis.patch.yml'), 'utf8'), { schema: entryListSchema })
@@ -24,7 +24,7 @@ it('configures workspace-controller for tpcowork with deepseek-harness legacy mi
   rows = applyEntryPatches(rows, uiPatch, message => warnings.push(message))
   expect(warnings).toEqual([])
   expect(rows.find(row => row.id === 'workspace-controller')?.config).toEqual({
-    applicationDirectory: 'tpcowork',
+    applicationDirectory: 'cx-cowork',
     legacyApplicationDirectories: ['deepseek-harness'],
   })
 })

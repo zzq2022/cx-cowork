@@ -766,21 +766,22 @@ export function createRunningStatus(React, primitives, localeSource, options = {
 
     return h(React.Fragment, null,
       renderRunningBotIcon(h),
-      h(primitives.TextShimmer, {
-        active: true,
+      h('span', {
         className: statusClassName,
-        contentClassName: 'tpcowork-running-content',
       },
-      h(primitives.TextShimmer, {
+      h('span', {
+        className: 'tpcowork-running-content',
+      },
+      h('span', {
         key: phraseKey,
         className: phraseClassName,
       }, phrase),
       durationSuffix !== null
-        ? h(primitives.TextShimmer, {
+        ? h('span', {
             key: 'duration',
             className: 'tpcowork-running-duration',
           }, durationSuffix)
-        : null),
+        : null)),
       h('span', {
         className: 'tpcowork-running-sr-only',
         role: 'status',
