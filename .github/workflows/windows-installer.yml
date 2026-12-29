@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       harness_repository:
-        description: '底座 fork 仓库（账号/deepseek-harness）'
+        description: '底座 fork 仓库（账号/cx-deepseek-harness）'
         type: string
-        default: wyx2014/deepseek-harness
+        default: zzq2022/cx-deepseek-harness
         required: true
       harness_ref:
         description: '要打包的底座分支、标签或 commit（需包含产品打包接口）'
         type: string
-        default: feat/tpcowork-workbench-ui
+        default: main
         required: true
       build_version:
         description: '构建版本：release 使用 package.json 版本（如 0.1.0-rc.68）；auto 按日期和流水线编号生成临时测试版；也可手动指定'
@@ -78,7 +78,7 @@ jobs:
         with:
           repository: ${{ inputs.harness_repository }}
           ref: ${{ inputs.harness_ref }}
-          path: deepseek-harness
+          path: cx-deepseek-harness
           token: ${{ secrets.HARNESS_READ_TOKEN || github.token }}
           persist-credentials: false
       - name: Set up Node.js
@@ -108,13 +108,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-store-windows-${{ hashFiles('deepseek-harness/pnpm-lock.yaml') }}
+          key: pnpm-store-windows-${{ hashFiles('cx-deepseek-harness/pnpm-lock.yaml') }}
           restore-keys: pnpm-store-windows-
       - name: Cache harness primary runtime downloads
         uses: actions/cache@v4
         with:
-          path: deepseek-harness/apps/desktop/.desktop-build/downloads
-          key: primary-runtime-downloads-windows-${{ hashFiles('deepseek-harness/scripts/primary-runtime/lock.json') }}
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/downloads
+          key: primary-runtime-downloads-windows-${{ hashFiles('cx-deepseek-harness/scripts/primary-runtime/lock.json') }}
       - name: Cache toolbox Playwright Chromium
         uses: actions/cache@v4
         with:
@@ -126,7 +126,7 @@ jobs:
           path: tp-cowork/.cache/toolbox-windows-wheels
           key: toolbox-windows-wheels-${{ hashFiles('tp-cowork/plugins/tpcowork-toolbox/runtime-scripts/requirements-windows-x64-py312.txt') }}
       - name: Install harness build dependencies
-        run: node node_modules/pnpm/bin/pnpm.cjs --dir ../deepseek-harness install --frozen-lockfile
+        run: node node_modules/pnpm/bin/pnpm.cjs --dir ../cx-deepseek-harness install --frozen-lockfile
       - name: Verify packaging helpers
         run: npm run test:packaging
       # The harness compile and pack stages depend only on the harness checkout (after branding),
@@ -138,12 +138,12 @@ jobs:
         id: harness-build
         uses: actions/cache/restore@v4
         with:
-          path: deepseek-harness/apps/desktop/.desktop-build/build-cache
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/build-cache
           key: harness-build-windows-${{ steps.harness.outputs.commit }}-
           restore-keys: harness-build-windows-${{ steps.harness.outputs.commit }}-
       - name: Build TP Cowork Windows installer
         env:
-          DSH_DESKTOP_BUILD_CACHE_DIR: ${{ github.workspace }}/deepseek-harness/apps/desktop/.desktop-build/build-cache
+          DSH_DESKTOP_BUILD_CACHE_DIR: ${{ github.workspace }}/cx-deepseek-harness/apps/desktop/.desktop-build/build-cache
           PACKAGE_BUILD_VERSION: ${{ inputs.build_version }}
           PACKAGE_DEPLOYMENT: ${{ inputs.deployment }}
           TPCOWORK_HUB_ENV: ${{ inputs.hub_environment }}
@@ -159,12 +159,12 @@ jobs:
         run: npm run build:win
       - name: Save harness build
         if: >-
-          always() && hashFiles('deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') != '' &&
-          steps.harness-build.outputs.cache-matched-key != format('harness-build-windows-{0}-{1}', steps.harness.outputs.commit, hashFiles('deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json'))
+          always() && hashFiles('cx-deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') != '' &&
+          steps.harness-build.outputs.cache-matched-key != format('harness-build-windows-{0}-{1}', steps.harness.outputs.commit, hashFiles('cx-deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json'))
         uses: actions/cache/save@v4
         with:
-          path: deepseek-harness/apps/desktop/.desktop-build/build-cache
-          key: harness-build-windows-${{ steps.harness.outputs.commit }}-${{ hashFiles('deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') }}
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/build-cache
+          key: harness-build-windows-${{ steps.harness.outputs.commit }}-${{ hashFiles('cx-deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') }}
       - name: Verify EXE installation and installed product
         env:
           TPCOWORK_DEEPSEEK_API_KEY: ${{ secrets.TPCOWORK_DEEPSEEK_API_KEY }}
@@ -240,7 +240,7 @@ jobs:
         with:
           name: windows-package-logs-${{ github.run_id }}-${{ github.run_attempt }}
           include-hidden-files: true
-          path: deepseek-harness/apps/desktop/.desktop-build/packaging-runs/
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/packaging-runs/
           if-no-files-found: warn
           retention-days: 14
       - name: Retain installed UI evidence

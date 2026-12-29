@@ -53,9 +53,9 @@ jobs:
           "commit=$($info.harnessCommit)" >> $env:GITHUB_OUTPUT
       - uses: actions/checkout@v4
         with:
-          repository: wyx2014/deepseek-harness
+          repository: zzq2022/cx-deepseek-harness
           ref: ${{ steps.sources.outputs.commit }}
-          path: deepseek-harness
+          path: cx-deepseek-harness
           token: ${{ secrets.HARNESS_READ_TOKEN || github.token }}
           persist-credentials: false
       - name: Verify installation, upgrade and installed product

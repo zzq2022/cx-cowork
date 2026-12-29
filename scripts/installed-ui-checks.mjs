@@ -51,7 +51,7 @@ export function productClientModules(ids) {
   return ids.filter(id => id.startsWith('@tpcowork/') || id === 'dsh-pet')
 }
 
-/** Require the shipped Client modules and verify either the login barrier or an authenticated workspace. */
+/** Require the shipped Client modules and verify direct workspace access without login gating. */
 export async function checkInstalledProductUi(page, { capture = async () => {}, startup,
   clientModules = defaultClientModules } = {}) {
   const graph = await page.evaluate(() => window.__DSH_BOOT__?.entries?.map(entry => entry.id) ?? [])
@@ -61,30 +61,7 @@ export async function checkInstalledProductUi(page, { capture = async () => {}, 
   console.log('Installed product Client modules:', productClientModules(graph))
   assert.ok(startup, 'Observe the initial session list before checking the application')
   await startup
-  const account = await page.evaluate(async () => {
-    const bridge = window.dshDesktop?.tpcoworkHub
-    if (!bridge?.state) return null
-    return bridge.state()
-  })
-  assert.ok(account, 'Installed product must expose its native account state')
-  assert.equal(account.phase, 'idle', 'Startup must settle before checking account access')
-  if (account.status !== 'signed_in') {
-    assert.ok(['signed_out', 'expired'].includes(account.status), 'Fresh account must be signed out, not unavailable or unconfigured')
-    const login = page.getByRole('dialog', { name: /^(欢迎来到 TP Cowork|Welcome to TP Cowork)$/u })
-    await login.waitFor({ state: 'visible' })
-    assert.equal(await login.getByRole('button', { name: /^(扫码登录|Sign in with QR code)$/u }).isEnabled(), true, 'The login action must be available')
-    assert.equal(await page.getByRole('button', { name: /^(设置|Settings)$/u }).count(), 0, 'Settings must be inaccessible before login')
-    assert.equal(await page.locator('[data-tpcowork-model-trigger]:visible').count(), 0, 'Model controls must be inaccessible before login')
-    assert.equal(await page.getByTestId('toolbox-navigation').isVisible(), false, 'Toolbox navigation must be inaccessible before login')
-    assert.equal(await page.evaluate(() => Boolean(document.querySelector('#root')?.closest('[hidden][inert]'))), true,
-      'The workbench must be hidden and inert before login')
-    await page.keyboard.press('Escape')
-    assert.equal(await login.isVisible(), true, 'Escape must not bypass required login')
-    await capture('login-required')
-    console.log('Installed product requires sign-in; anonymous workspace access is blocked')
-    return { authenticated: false }
-  }
-  assert.equal(await page.locator('.tpcowork-login-modal').count(), 0, 'Successful login must release the workbench')
+  assert.equal(await page.locator('.tpcowork-login-modal').count(), 0, 'No-login build must enter the workbench directly')
   const settings = await openInstalledSettings(page, startup)
   const developerMode = settings.getByRole('switch', { name: /^(开发者模式|Developer mode)$/u })
   await settings.getByRole('button', { name: /^(通用设置|General)$/u }).click()

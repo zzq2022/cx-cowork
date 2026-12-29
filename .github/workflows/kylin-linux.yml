@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       harness_repository:
-        description: '底座 fork 仓库（账号/deepseek-harness）'
+        description: '底座 fork 仓库（账号/cx-deepseek-harness）'
         type: string
-        default: wyx2014/deepseek-harness
+        default: zzq2022/cx-deepseek-harness
         required: true
       harness_ref:
         description: '底座分支、标签或 commit（需包含 linux-x64 产品打包支持）'
         type: string
-        default: feat/tpcowork-workbench-ui
+        default: main
         required: true
       build_version:
         description: '构建版本：release 使用 package.json 版本（如 0.1.0-rc.68）；auto 按日期和流水线编号生成临时测试版；也可手动指定'
@@ -67,7 +67,7 @@ jobs:
         with:
           repository: ${{ inputs.harness_repository }}
           ref: ${{ inputs.harness_ref }}
-          path: deepseek-harness
+          path: cx-deepseek-harness
           token: ${{ secrets.HARNESS_READ_TOKEN || github.token }}
           persist-credentials: false
       - name: Set up Node.js
@@ -108,13 +108,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-store-linux-x64-${{ hashFiles('deepseek-harness/pnpm-lock.yaml') }}
+          key: pnpm-store-linux-x64-${{ hashFiles('cx-deepseek-harness/pnpm-lock.yaml') }}
           restore-keys: pnpm-store-linux-x64-
       - name: Cache verified runtime downloads
         uses: actions/cache@v4
         with:
-          path: deepseek-harness/apps/desktop/.desktop-build/downloads
-          key: primary-runtime-downloads-linux-x64-${{ hashFiles('deepseek-harness/scripts/primary-runtime/lock.json') }}
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/downloads
+          key: primary-runtime-downloads-linux-x64-${{ hashFiles('cx-deepseek-harness/scripts/primary-runtime/lock.json') }}
       - name: Cache toolbox Chromium
         if: ${{ inputs.variant != 'basic' }}
         uses: actions/cache@v4
@@ -128,19 +128,19 @@ jobs:
           path: tp-cowork/.cache/toolbox-linux-wheels
           key: toolbox-linux-wheels-${{ hashFiles('tp-cowork/plugins/tpcowork-toolbox/runtime-scripts/requirements-linux-x64-py312.txt') }}
       - name: Install harness build dependencies
-        run: node node_modules/pnpm/bin/pnpm.cjs --dir ../deepseek-harness install --frozen-lockfile
+        run: node node_modules/pnpm/bin/pnpm.cjs --dir ../cx-deepseek-harness install --frozen-lockfile
       - name: Verify packaging helpers
         run: npm run test:packaging
       - name: Restore harness build
         id: harness-build
         uses: actions/cache/restore@v4
         with:
-          path: deepseek-harness/apps/desktop/.desktop-build/build-cache
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/build-cache
           key: harness-build-linux-x64-${{ steps.harness.outputs.commit }}-
           restore-keys: harness-build-linux-x64-${{ steps.harness.outputs.commit }}-
       - name: Build and verify the DEB package
         env:
-          DSH_DESKTOP_BUILD_CACHE_DIR: ${{ github.workspace }}/deepseek-harness/apps/desktop/.desktop-build/build-cache
+          DSH_DESKTOP_BUILD_CACHE_DIR: ${{ github.workspace }}/cx-deepseek-harness/apps/desktop/.desktop-build/build-cache
           PACKAGE_BUILD_VERSION: ${{ inputs.build_version }}
           PACKAGE_VARIANT: ${{ inputs.variant }}
           TPCOWORK_HUB_ENV: ${{ inputs.hub_environment }}
@@ -154,12 +154,12 @@ jobs:
         run: dbus-run-session -- xvfb-run -a npm run build:linux
       - name: Save harness build
         if: >-
-          always() && hashFiles('deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') != '' &&
-          steps.harness-build.outputs.cache-matched-key != format('harness-build-linux-x64-{0}-{1}', steps.harness.outputs.commit, hashFiles('deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json'))
+          always() && hashFiles('cx-deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') != '' &&
+          steps.harness-build.outputs.cache-matched-key != format('harness-build-linux-x64-{0}-{1}', steps.harness.outputs.commit, hashFiles('cx-deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json'))
         uses: actions/cache/save@v4
         with:
-          path: deepseek-harness/apps/desktop/.desktop-build/build-cache
-          key: harness-build-linux-x64-${{ steps.harness.outputs.commit }}-${{ hashFiles('deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') }}
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/build-cache
+          key: harness-build-linux-x64-${{ steps.harness.outputs.commit }}-${{ hashFiles('cx-deepseek-harness/apps/desktop/.desktop-build/build-cache/*.json') }}
       - name: Read package metadata and verify checksums
         id: package
         run: |
@@ -243,7 +243,7 @@ jobs:
         with:
           name: linux-package-logs-${{ github.run_id }}-${{ github.run_attempt }}
           include-hidden-files: true
-          path: deepseek-harness/apps/desktop/.desktop-build/packaging-runs/
+          path: cx-deepseek-harness/apps/desktop/.desktop-build/packaging-runs/
           if-no-files-found: warn
           retention-days: 14
       - name: Retain unverified Linux packages for diagnosis
@@ -252,8 +252,8 @@ jobs:
         with:
           name: unverified-linux-packages-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            deepseek-harness/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/*.deb
-            deepseek-harness/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/builder-debug.yml
+            cx-deepseek-harness/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/*.deb
+            cx-deepseek-harness/apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/builder-debug.yml
           if-no-files-found: ignore
           retention-days: 7
           compression-level: 0
