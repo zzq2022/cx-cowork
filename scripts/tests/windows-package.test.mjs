@@ -145,7 +145,7 @@ test('explicit static core staging ignores the developer deployment file and use
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
-test('default core staging loads SkillHub models and ignores even an ambient deployment key', async () => {
+test('default core staging uses local custom models and ignores even an ambient deployment key', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tpcowork-core-staging-default-'))
   try {
     const source = join(root, 'source')
@@ -159,9 +159,8 @@ test('default core staging loads SkillHub models and ignores even an ambient dep
     await stageCoreBundle(source, destination, { TPCOWORK_DEEPSEEK_API_KEY: 'ambient-example-secret' })
     const staged = JSON.parse(await readFile(join(destination, 'deployment.local.json'), 'utf8'))
     assert.equal(staged.apiKey, undefined)
-    assert.equal(staged.modelSource, 'skillhub')
-    assert.deepEqual(JSON.parse(await readFile(join(destination, 'model.patch.yml'), 'utf8')),
-      [{ insert: [{ id: 'tpcowork-hub-model', name: '@tpcowork/dsh-core/hub-model' }] }])
+    assert.equal(staged.modelSource, 'local')
+    assert.deepEqual(JSON.parse(await readFile(join(destination, 'model.patch.yml'), 'utf8')), [])
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 

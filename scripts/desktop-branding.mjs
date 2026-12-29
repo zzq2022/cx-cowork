@@ -104,10 +104,11 @@ function windowsApplicationMenu(text) {
 
 /** Use the locally generated ICO so packaging does not download a PNG conversion tool. */
 function windowsPackagingIcon(text) {
-  const original = "    win: {\n      icon: env.DSH_DESKTOP_PRODUCT_ICON ?? fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)),"
-  const branded = "    win: {\n      icon: fileURLToPath(new URL('../resources/icon-windows.ico', import.meta.url)),"
-  if (!text.includes(original) && !text.includes(branded)) throw new Error('Missing Windows packaging icon configuration')
-  return text.replace(original, branded)
+  const original = /    win: \{\r?\n      icon: (?:env\.DSH_DESKTOP_PRODUCT_ICON \?\? )?fileURLToPath\(new URL\('\.\.\/resources\/icon-windows\.png', import\.meta\.url\)\),/u
+  const branded = /    win: \{\r?\n      icon: fileURLToPath\(new URL\('\.\.\/resources\/icon-windows\.ico', import\.meta\.url\)\),/u
+  if (branded.test(text)) return text
+  if (!original.test(text)) throw new Error('Missing Windows packaging icon configuration')
+  return text.replace(original, "    win: {\n      icon: fileURLToPath(new URL('../resources/icon-windows.ico', import.meta.url)),")
 }
 
 /** Verify electron-builder declares the `dsh` protocol scheme (used by macOS Info.plist and Linux `.desktop`). */
