@@ -1,0 +1,6 @@
+- insert:
+    - id: tpcowork-core
+      name: '@tpcowork/dsh-core'
+# Personal model routes are supplied after SkillHub login.
+- id: llm-deepseek
+  disabled: true

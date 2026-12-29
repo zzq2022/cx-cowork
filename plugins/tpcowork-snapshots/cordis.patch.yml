@@ -1,0 +1,5 @@
+- insert:
+    - id: tpcowork-snapshots
+      name: '@tpcowork/dsh-snapshots'
+      config:
+        enabled: true

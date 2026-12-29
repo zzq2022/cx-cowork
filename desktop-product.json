@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "productName": "TP Cowork",
+  "artifactPrefix": "tpcowork",
+  "appId": "com.tparuyi.tpcowork.dsh",
+  "icon": "branding/icon.png",
+  "macIcon": "branding/icon-macos.png",
+  "prepare": "scripts/prepare-desktop-product.mjs",
+  "packages": ".desktop-build/product/packages",
+  "bundles": [
+    "@tpcowork/dsh-core",
+    "@tpcowork/dsh-ui",
+    "@tpcowork/dsh-workbench",
+    "@tpcowork/dsh-browser",
+    "@tpcowork/dsh-toolbox",
+    "@tpcowork/dsh-automation",
+    "@tpcowork/dsh-memory",
+    "@tpcowork/dsh-archives",
+    "@tpcowork/dsh-snapshots",
+    "@tpcowork/dsh-usage",
+    "@tpcowork/dsh-diagnostics",
+    "@tpcowork/dsh-experts",
+    "@tpcowork/dsh-web-search",
+    "dsh-pet"
+  ]
+}

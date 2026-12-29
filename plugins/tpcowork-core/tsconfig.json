@@ -1,0 +1,19 @@
+{
+  "extends": "../../../cx-deepseek-harness/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "incremental": false,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": false,
+    "typeRoots": ["../../../cx-deepseek-harness/node_modules/@types"]
+  },
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../../../cx-deepseek-harness/vendor/cordis" },
+    { "path": "../../../cx-deepseek-harness/vendor/loader" },
+    { "path": "../../../cx-deepseek-harness/packages/settings/settings" },
+    { "path": "../../../cx-deepseek-harness/packages/llm/llm" },
+    { "path": "../../../cx-deepseek-harness/packages/llm/llm-pi-ai" }
+  ]
+}

@@ -1,0 +1,108 @@
+/**
+ * 「桌宠配置」面板的全局部分：开关、语音、外观、物理、移动端、对话模型与落盘位置。
+ *
+ * 全部读写 state.globals（main 条目的全局字段），由 ./pets 的保存一并提交。
+ * 卡片按 builder 数组返回，渲染时机由 ./pets 决定——这里不自己找容器。
+ * @module dsh-pet/src/standalone/settings-page/script/globals
+ */
+
+/** 生成全局卡片片段。 */
+export function globalsScript(): string {
+  return `
+function globalCards() {
+  return [globalFlagsCard, voiceCard, fontCard, physicsCard, motionCard, modelCard];
+}
+
+function setGlobal(key, value) {
+  state.globals[key] = value;
+}
+
+function globalFlagsCard() {
+  const g = state.globals;
+  return card('全局开关', '对所有宠物生效；保存后立即写盘。', [
+    toggleRow('g-notify', '系统通知', '对话完成、生成失败、权限申请等事件弹出系统通知。', g.notificationsEnabled, (value) => setGlobal('notificationsEnabled', value)),
+    toggleRow('g-notify-focused', '前台聚焦时也提醒', '开着本页、窗口在前台时照样弹通知、照样播报工作状态语音。默认关闭。', g.notifyWhenFocused, (value) => setGlobal('notifyWhenFocused', value)),
+    toggleRow('g-click', '点击音效', '点击宠物时播放内置音效。', g.clickSoundEnabled, (value) => setGlobal('clickSoundEnabled', value)),
+    toggleRow('g-chat-anim', '对话动作联动', '对话时让模型挑一个动作当场表演。', g.chatAnimationEnabled, (value) => setGlobal('chatAnimationEnabled', value)),
+    toggleRow('g-confine', '锁定在当前屏幕', '抛掷与自主漫游只在当前所在的这块屏幕里活动。', g.confineToScreen, (value) => setGlobal('confineToScreen', value)),
+    toggleRow('g-tray', '系统托盘图标', '桌面模式常驻托盘；关掉后只能从任务栏找回。', g.trayEnabled, (value) => setGlobal('trayEnabled', value)),
+  ]);
+}
+
+function voiceCard() {
+  const g = state.globals;
+  // 运行时目录优先：宿主注册了 Edge / DeepSeek 就都列出来；拉不到回落构建期的内置清单
+  const voices = state.voiceOptions && state.voiceOptions.length > 0
+    ? state.voiceOptions
+    : VOICES.map((voice) => ({ id: voice.id, name: voice.name, tag: voice.tag, provider: voice.provider }));
+  const speechProviders = state.speechProviders || [];
+  return card('语音', '设置对话和通知的语音播报。', [
+    toggleRow('g-voice', '对话回复播报', '朗读桌宠的对话回复。', g.voiceEnabled, (value) => setGlobal('voiceEnabled', value)),
+    selectField('g-voice-name', '音色', g.voiceName, voices.map((voice) => ({ value: voice.id, label: voice.name + (voice.tag ? ' · ' + voice.tag : ''), group: voice.provider })), (value) => setGlobal('voiceName', value)),
+    numberField('g-voice-volume', '音量（0–1）', g.voiceVolume, (value) => setGlobal('voiceVolume', clampNumber(value, 0, 1, 1)), { min: 0, max: 1, step: 0.05 }),
+    toggleRow('g-voice-notify', '通知播报', '任务完成、出错、等你确认时念一句配置的工作状态文案；页面被藏起来也照样念。', g.voiceNotifyEnabled, (value) => setGlobal('voiceNotifyEnabled', value)),
+    selectField('g-speech-provider', '语音识别', g.speechProvider, speechProviders.map((item) => ({ value: item.id, label: item.name })), (value) => setGlobal('speechProvider', value), '按住录音后交给哪个实现转写。装了对应插件才会出现多个选项；选中的实现不可用时识别会明确报错，不会自动换一个。'),
+  ]);
+}
+
+function fontCard() {
+  const g = state.globals;
+  return card('外观与字体', '气泡、悬浮提示与对话窗共用的字体。', [
+    selectField('g-font-family', '字体', g.font.family, FONT_IDS.map((id) => ({ value: id, label: id })), (value) => { g.font = Object.assign({}, g.font, { family: value }); }),
+    numberField('g-font-size', '字号（px）', g.font.size, (value) => { g.font = Object.assign({}, g.font, { size: clampNumber(value, 4, 200, 21) }); }, { min: 4, max: 200, step: 1, hint: '只影响气泡与悬浮提示，对话窗字号不变。' }),
+    toggleRow('g-font-follow', '字号随宠物大小缩放', '关掉后恒为上面的字号，不随窗口尺寸变化。', g.font.followPet, (value) => { g.font = Object.assign({}, g.font, { followPet: value }); }),
+  ]);
+}
+
+function physicsCard() {
+  const g = state.globals;
+  return card('拖拽与抛掷手感', '所有宠物共用；数值改动保存后生效。', [
+    make('div', { class: 'grid2' }, [
+      numberField('g-gravity', '重力加速度（px/s²）', g.physics.gravity, (value) => { g.physics = Object.assign({}, g.physics, { gravity: clampNumber(value, 0, 10000, 1400) }); }, { min: 0, max: 10000, step: 10 }),
+      numberField('g-restitution', '碰壁弹性（0–1）', g.physics.restitution, (value) => { g.physics = Object.assign({}, g.physics, { restitution: clampNumber(value, 0, 1, 0.78) }); }, { min: 0, max: 1, step: 0.01 }),
+    ]),
+    make('div', { class: 'grid2' }, [
+      numberField('g-friction', '接触面摩擦（/s）', g.physics.groundFriction, (value) => { g.physics = Object.assign({}, g.physics, { groundFriction: clampNumber(value, 0, 30, 2.5) }); }, { min: 0, max: 30, step: 0.1 }),
+      numberField('g-power', '总力度', g.physics.throwPower, (value) => { g.physics = Object.assign({}, g.physics, { throwPower: clampNumber(value, 0.1, 5, 1) }); }, { min: 0.1, max: 5, step: 0.1 }),
+    ]),
+    toggleRow('g-ceiling', '顶部反弹', '关掉后上方没有边界，抛掷可以飞出屏幕顶部。', g.physics.ceilingBounce !== false, (value) => { g.physics = Object.assign({}, g.physics, { ceilingBounce: value }); }),
+    toggleRow('g-collide', '宠物互相碰撞', '飞行中的宠物撞到其它宠物时按动量弹开。', g.physics.petCollision !== false, (value) => { g.physics = Object.assign({}, g.physics, { petCollision: value }); }),
+  ]);
+}
+
+function motionCard() {
+  const g = state.globals;
+  const weights = g.animationWeights;
+  const actionId = 'g-motion-action';
+  const actionValue = () => String(Math.max(0, 100 - weights.idle - weights.turn - weights.move));
+  const syncAction = () => {
+    const node = byId(actionId);
+    if (node) node.value = actionValue();
+  };
+  const weightField = (key, label) =>
+    numberField('g-motion-' + key, label, weights[key], (value) => {
+      const others = weights.idle + weights.turn + weights.move - weights[key];
+      const max = Math.max(0, 100 - others);
+      weights[key] = Math.round(Math.min(Math.max(value, 0), max));
+      syncAction();
+    }, { min: 0, max: 100, step: 1 });
+  return card('动作频率', '四个框：待机 / 转向 / 移动可改，随机动作自动算（= 100 − 其余三项）。所有宠物共用；pet pack 可在自己种类文件里覆盖。', [
+    make('div', { class: 'grid2' }, [
+      weightField('idle', '待机（%）'),
+      weightField('turn', '转向（%）'),
+      weightField('move', '移动（%）'),
+      numberField(actionId, '随机动作（%，自动）', actionValue(), () => {}, { min: 0, max: 100, step: 1, readOnly: true }),
+    ]),
+  ]);
+}
+
+function modelCard() {
+  const g = state.globals;
+  return card('对话上下文', '模型与接入方式在「AI 服务商」页配置；这里只管对话保留多少上下文。', [
+    make('div', { class: 'grid2' }, [
+      numberField('g-memory', '对话记忆轮数', g.chatMemoryRounds, (value) => setGlobal('chatMemoryRounds', Math.round(clampNumber(value, 0, 100, 0))), { min: 0, max: 100, step: 1, hint: '0 表示不带历史。' }),
+    ]),
+  ]);
+}
+`;
+}

@@ -1,0 +1,13 @@
+{
+  "requiredFiles": [
+    "SKILL.md"
+  ],
+  "checksums": {
+    "SKILL.md": "40984dde06ac663bf710c13a814f7b525fa7cdf64008c64d29d9430e2e7fda0e"
+  },
+  "tools": [
+    "call"
+  ],
+  "pythonModules": [],
+  "limitations": []
+}

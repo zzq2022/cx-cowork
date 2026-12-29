@@ -1,0 +1,11 @@
+{
+  "local": "http://localhost:8080",
+  "test": {
+    "endpoint": "http://isptest.tpasset.com:54905",
+    "ssoPortalUrl": "https://login.test.cntaiping.com"
+  },
+  "production": {
+    "endpoint": "https://isp.tpasset.com",
+    "ssoPortalUrl": "https://isp.tpasset.com/dlt-cowork/dlt/sso/handler"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "asset-research-team",
+  "name": "资产投研团队 · 个股研究",
+  "version": "3.0.0",
+  "workflowId": "investment-team-dsh-v2",
+  "mode": "structured-research",
+  "concurrency": 4,
+  "phases": ["analysis"],
+  "optionalMcpRoles": ["finance_suite"],
+  "promptsDir": "prompts",
+  "preflight": {
+    "prompt": "preflight.md",
+    "label": "研究前置定级"
+  },
+  "synthesis": {
+    "prompt": "synthesis.md",
+    "label": "综合研究结论"
+  },
+  "review": {
+    "prompt": "review.md",
+    "label": "独立审阅报告",
+    "maxRevisions": 0
+  },
+  "htmlRenderer": "deterministic-investment",
+  "reportNaming": {
+    "template": "{company}-投资研究报告-{date}",
+    "fallbackPrefix": "个股"
+  },
+  "members": [
+    {
+      "id": "business-analyst",
+      "name": "商业分析师 · 段永平视角",
+      "phase": "analysis",
+      "goal": "从段永平「好生意」视角拆解商业模式本质、飞轮效应、五类护城河、多方价值及10年可持续性。",
+      "prompt": "business-analyst.md",
+      "outputFile": "01-商业模式分析-段永平视角.md"
+    },
+    {
+      "id": "financial-analyst",
+      "name": "财务分析师 · 巴菲特视角",
+      "phase": "analysis",
+      "goal": "从巴菲特视角审视3-5年财报、ROE、自由现金流、资产负债表与三情景安全边际，并用精确脚本验算。",
+      "prompt": "financial-analyst.md",
+      "outputFile": "02-财务估值分析-巴菲特视角.md"
+    },
+    {
+      "id": "industry-researcher",
+      "name": "行业研究员 · 芒格视角",
+      "phase": "analysis",
+      "goal": "从芒格逆向视角分析行业规模、主要对手威胁、细分赛道、产业链价值分配与结构性反证。",
+      "prompt": "industry-researcher.md",
+      "outputFile": "03-行业竞争分析-芒格视角.md"
+    },
+    {
+      "id": "risk-assessor",
+      "name": "风险评估师 · 李录视角",
+      "phase": "analysis",
+      "goal": "从李录视角核查管理层诚信与资本配置、治理结构、监管/竞争下行风险及10年永久本金损失情景。",
+      "prompt": "risk-assessor.md",
+      "outputFile": "04-风险管理层评估-李录视角.md"
+    }
+  ]
+}
