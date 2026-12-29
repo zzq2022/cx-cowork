@@ -240,8 +240,9 @@ export function createPlugin(React, ReactDOM, primitives, tokens, css, locales, 
           inject: () => ({ navigation, shortcuts: scope.shortcuts }),
         }, NavigationControls));
       });
+      const inertAccountSnapshot = Object.freeze({ status: 'signed_out', phase: 'idle' });
       const inertAccount = {
-        getSnapshot: () => ({ status: 'signed_out', phase: 'idle' }),
+        getSnapshot: () => inertAccountSnapshot,
         subscribe: () => () => {},
       };
       const desktop = window.dshDesktop;
